@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "sonner"
+import axios from "axios"
 
 const schema = z.object({
   name: z.string().min(2),
@@ -31,8 +32,13 @@ export default function AddProductPage() {
     defaultValues: { name: "", category: "", description: "", price: 0, stock: 0, sku: "", tags: "", available: true },
   })
 
-  const onSubmit = (values: FormValues) => {
-    toast.success("Product saved (demo)")
+  const onSubmit = async (values: FormValues) => {
+    try {
+      await axios.post("/api/products", values)
+      toast.success("Product created")
+    } catch (e) {
+      toast.error("Failed to create product")
+    }
   }
 
   return (

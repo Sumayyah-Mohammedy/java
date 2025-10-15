@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
+import axios from "axios"
 
 const schema = z.object({
   businessName: z.string().min(2),
@@ -28,9 +29,18 @@ export default function RegisterPage() {
     defaultValues: { businessName: "", ownerName: "", email: "", password: "", phone: "" },
   })
 
-  const onSubmit = (values: FormValues) => {
-    toast.success("Account created. Welcome!")
-    router.push("/dashboard")
+  const onSubmit = async (values: FormValues) => {
+    try {
+      const { data } = await axios.post("/api/auth", { ...values, register: true })
+      if (data?.token) {
+        toast.success("Account created. Welcome!")
+        router.push("/dashboard")
+      } else {
+        toast.error("Registration failed")
+      }
+    } catch (e: any) {
+      toast.error(e?.response?.data?.error || "Registration failed")
+    }
   }
 
   return (

@@ -22,7 +22,17 @@ type Product = {
 const fetcher = (url: string) => axios.get(url).then((r) => r.data as Product[])
 
 export default function ProductsPage() {
-  const { data } = useSWR<Product[]>("/api/products", fetcher)
+  const { data, mutate } = useSWR<Product[]>("/api/products", fetcher)
+
+  const toggleAvailability = async (sku: string, next: boolean) => {
+    await axios.put("/api/products", { sku, available: next })
+    mutate()
+  }
+
+  const deleteProduct = async (sku: string) => {
+    await axios.delete(`/api/products?sku=${encodeURIComponent(sku)}`)
+    mutate()
+  }
 
   return (
     <div className="space-y-6">
@@ -75,10 +85,10 @@ export default function ProductsPage() {
                   <div className="text-sm">Stock: {p.stock}</div>
                 </div>
                 <div className="flex items-center justify-between pt-2">
-                  <Switch checked={p.available} />
+                  <Switch checked={p.available} onCheckedChange={(v) => toggleAvailability(p.id, v)} />
                   <div className="space-x-2">
                     <Button variant="outline" size="sm">Edit</Button>
-                    <Button variant="destructive" size="sm">Delete</Button>
+                    <Button variant="destructive" size="sm" onClick={() => deleteProduct(p.id)}>Delete</Button>
                   </div>
                 </div>
               </CardContent>
