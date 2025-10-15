@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
+import axios from "axios"
 
 const schema = z.object({
   email: z.string().email(),
@@ -22,10 +23,18 @@ export default function LoginPage() {
   const router = useRouter()
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "" } })
 
-  const onSubmit = (values: FormValues) => {
-    // Demo: accept any credentials
-    toast.success("Logged in as demo seller")
-    router.push("/dashboard")
+  const onSubmit = async (values: FormValues) => {
+    try {
+      const { data } = await axios.post("/api/auth", values)
+      if (data?.token) {
+        toast.success("Logged in")
+        router.push("/dashboard")
+      } else {
+        toast.error("Login failed")
+      }
+    } catch (e: any) {
+      toast.error(e?.response?.data?.error || "Login failed")
+    }
   }
 
   return (

@@ -22,7 +22,8 @@ const fetcher = (url: string) => axios.get(url).then((r) => r.data as Order[])
 export default function OrdersPage() {
   const { data, mutate } = useSWR<Order[]>("/api/orders", fetcher)
 
-  const updateStatus = (id: string, next: string) => {
+  const updateStatus = async (id: string, next: string) => {
+    await axios.patch("/api/orders", { id, status: next })
     toast.success(`Order ${id} marked ${next}`)
     mutate()
   }
